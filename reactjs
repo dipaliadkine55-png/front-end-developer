@@ -1,0 +1,280 @@
+import React, {
+  createContext,
+  useContext,
+  useReducer,
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  useRef
+} from 'react';
+import {
+  BookOpen,
+  Search,
+  Filter,
+  MapPin,
+  Clock,
+  Users,
+  Star,
+  ChevronRight,
+  ChevronLeft,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+  AlertCircle,
+  Bookmark,
+  User,
+  ShieldCheck,
+  Plus,
+  X,
+  Menu,
+  ArrowRight,
+  Calendar,
+  Award,
+  SlidersHorizontal,
+  RefreshCw,
+  Download,
+  Building2,
+  GraduationCap,
+  Sparkles,
+  Tag,
+  Check,
+  Info,
+  WifiOff,
+  Loader2,
+  LayoutDashboard,
+  FileText,
+  Edit3
+} from 'lucide-react';
+
+// ============================================================================
+// 1. SEEDED MOCK DATA (Includes Edge Cases: Long Title, Missing Image, Full Batch)
+// ============================================================================
+const BANGALORE_CENTERS = [
+  {
+    id: 'koramangala',
+    name: 'Koramangala Flagship Campus',
+    area: '4th Block, Koramangala',
+    landmark: 'Near Sony World Signal, Bengaluru 560034',
+    seatsTotal: 320,
+    labs: 8,
+    metro: 'Indiranagar / Silk Board Feeder'
+  },
+  {
+    id: 'indiranagar',
+    name: 'Indiranagar Tech Hub',
+    area: '100 Feet Road, Indiranagar',
+    landmark: '200m from Indiranagar Metro Station, Bengaluru 560038',
+    seatsTotal: 240,
+    labs: 6,
+    metro: 'Purple Line - Indiranagar'
+  },
+  {
+    id: 'whitefield',
+    name: 'Whitefield ITPL Annex',
+    area: 'ITPL Main Road, Whitefield',
+    landmark: 'Opposite Ascendas Park Square, Bengaluru 560066',
+    seatsTotal: 280,
+    labs: 7,
+    metro: 'Purple Line - Pattandur Agrahara'
+  },
+  {
+    id: 'jayanagar',
+    name: 'Jayanagar South Center',
+    area: '9th Block, Jayanagar',
+    landmark: 'Near Ragigudda Arch, Bengaluru 560069',
+    seatsTotal: 200,
+    labs: 5,
+    metro: 'Green Line - RV Road'
+  }
+];
+
+const INITIAL_COURSES = [
+  {
+    id: 'vp-fsd-101',
+    title: 'Full-Stack React, Node.js & Cloud Architecture Bootcamp',
+    category: 'Full-Stack Dev',
+    mode: 'Hybrid',
+    center: 'Koramangala',
+    level: 'Intermediate',
+    durationWeeks: 16,
+    feeINR: 48500,
+    gstPercent: 18,
+    rating: 4.9,
+    reviewsCount: 342,
+    nextBatchDate: '2027-01-12',
+    seatsTotal: 30,
+    seatsLeft: 6,
+    status: 'Open',
+    featured: true,
+    imageType: 'fullstack',
+    instructor: {
+      name: 'Aravind Subramanian',
+      role: 'Principal Architect (Ex-Flipkart, IISc Alumnus)',
+      experience: '12+ Years',
+      bio: 'Led high-throughput checkout microservices in Bengaluru before mentoring 1,800+ software engineers.'
+    },
+    highlights: [
+      'Live weekend labs at Koramangala + weekday mentor code reviews',
+      '4 production-grade capstone deployments on AWS ECS',
+      'Dedicated placement drives with 65+ Bengaluru product startups'
+    ],
+    syllabus: [
+      {
+        module: 'Module 1: Modern JavaScript (ES2025) & TypeScript Foundations',
+        weeks: 'Weeks 1–3',
+        topics: ['Closures, Event Loop & Async Patterns', 'Strict TypeScript Generics & Utility Types', 'Unit Testing with Jest & Vitest']
+      },
+      {
+        module: 'Module 2: Accessible, High-Performance React Applications',
+        weeks: 'Weeks 4–8',
+        topics: ['React Hooks, Context & State Machines', 'WCAG 2.1 AA Accessibility & Core Web Vitals', 'React Testing Library & E2E Playwright']
+      },
+      {
+        module: 'Module 3: Scalable Node.js, PostgreSQL & System Design',
+        weeks: 'Weeks 9–13',
+        topics: ['REST & GraphQL API Design', 'Database Indexing, Transactions & Redis Caching', 'OAuth2, JWT & OWASP Security']
+      },
+      {
+        module: 'Module 4: Docker, CI/CD & Capstone Placement Sprint',
+        weeks: 'Weeks 14–16',
+        topics: ['Containerization & GitHub Actions', 'Mock System Design & DSA Interviews', 'Demo Day with Hiring Partners']
+      }
+    ],
+    batches: [
+      { id: 'B-KRM-01', center: 'Koramangala', schedule: 'Sat & Sun (10:00 AM – 2:30 PM)', startDate: '12 Jan 2027', seatsLeft: 6 },
+      { id: 'B-IND-02', center: 'Indiranagar', schedule: 'Tue & Thu (7:00 PM – 9:30 PM) + Sat Lab', startDate: '19 Jan 2027', seatsLeft: 11 }
+    ]
+  },
+  {
+    id: 'vp-ds-202',
+    title: 'Applied Data Science, Generative AI & MLOps Engineering',
+    category: 'Data Science',
+    mode: 'Offline Bangalore Center',
+    center: 'Indiranagar',
+    level: 'Intermediate',
+    durationWeeks: 20,
+    feeINR: 62000,
+    gstPercent: 18,
+    rating: 4.8,
+    reviewsCount: 218,
+    nextBatchDate: '2027-01-18',
+    seatsTotal: 25,
+    seatsLeft: 4,
+    status: 'Open',
+    featured: true,
+    imageType: 'datascience',
+    instructor: {
+      name: 'Dr. Meenakshi Sundaram',
+      role: 'Lead AI Research Scientist (PhD, IIT Madras)',
+      experience: '10+ Years',
+      bio: 'Specializes in NLP, RAG pipelines, and enterprise ML deployment for healthcare and fintech.'
+    },
+    highlights: [
+      'GPU workstation access at Indiranagar Tech Hub',
+      'Build & fine-tune domain-specific LLM & RAG systems',
+      '1:1 Kaggle & research paper mentorship'
+    ],
+    syllabus: [
+      {
+        module: 'Module 1: Statistical Foundations & Python Data Stack',
+        weeks: 'Weeks 1–4',
+        topics: ['Probability, Hypothesis Testing & Bayesian Inference', 'NumPy, Pandas & Polars Optimization', 'Exploratory Data Storytelling']
+      },
+      {
+        module: 'Module 2: Classical ML & Deep Learning Architectures',
+        weeks: 'Weeks 5–11',
+        topics: ['Gradient Boosting (XGBoost, LightGBM)', 'PyTorch Neural Networks & Transformers', 'Feature Engineering Pipelines']
+      },
+      {
+        module: 'Module 3: Generative AI, RAG & MLOps Production',
+        weeks: 'Weeks 12–20',
+        topics: ['Vector Databases & Evaluation Metrics', 'Model Quantization, FastAPI & Docker', 'Drift Monitoring & MLflow']
+      }
+    ],
+    batches: [
+      { id: 'B-IND-11', center: 'Indiranagar', schedule: 'Sat & Sun (9:30 AM – 2:00 PM)', startDate: '18 Jan 2027', seatsLeft: 4 }
+    ]
+  },
+  {
+    id: 'vp-cld-303',
+    title: 'Enterprise Cloud Native Engineering, Kubernetes (CKA) & Multi-Region DevSecOps Automation',
+    category: 'Cloud & DevOps',
+    mode: 'Offline Bangalore Center',
+    center: 'Whitefield',
+    level: 'Advanced',
+    durationWeeks: 14,
+    feeINR: 54000,
+    gstPercent: 18,
+    rating: 4.7,
+    reviewsCount: 164,
+    nextBatchDate: '2027-01-25',
+    seatsTotal: 24,
+    seatsLeft: 9,
+    status: 'Open',
+    featured: true,
+    // EDGE CASE: Missing / broken image flag to demonstrate clean accessible SVG fallback
+    imageType: 'MISSING_IMAGE_EDGE_CASE',
+    instructor: {
+      name: 'Karthik Hegde',
+      role: 'Principal SRE & CNCF Ambassador',
+      experience: '14+ Years',
+      bio: 'Architected multi-cluster Kubernetes infrastructure serving 40M+ daily active Indian users.'
+    },
+    highlights: [
+      'Includes official CKA exam voucher & sandbox AWS/GCP credits',
+      'Hands-on Terraform, ArgoCD, Prometheus & OpenTelemetry labs',
+      'Located 5 mins from Whitefield ITPL tech parks'
+    ],
+    syllabus: [
+      {
+        module: 'Module 1: Linux Internals, Networking & Infrastructure as Code',
+        weeks: 'Weeks 1–4',
+        topics: ['VPC Peering, DNS & TLS Internals', 'Terraform Modules & State Locking', 'Immutable Infrastructure Patterns']
+      },
+      {
+        module: 'Module 2: Production Kubernetes & GitOps',
+        weeks: 'Weeks 5–10',
+        topics: ['Cluster Hardening, RBAC & Network Policies', 'Helm, Kustomize & ArgoCD', 'Service Mesh & Auto-scaling']
+      },
+      {
+        module: 'Module 3: Observability & Chaos Engineering',
+        weeks: 'Weeks 11–14',
+        topics: ['Prometheus, Grafana & OpenTelemetry', 'Incident Response GameDays', 'CKA Mock Certification Labs']
+      }
+    ],
+    batches: [
+      { id: 'B-WHT-04', center: 'Whitefield', schedule: 'Sat & Sun (10:30 AM – 3:00 PM)', startDate: '25 Jan 2027', seatsLeft: 9 }
+    ]
+  },
+  {
+    id: 'vp-ux-404',
+    title: 'Inclusive UI/UX Product Design, Design Systems & WCAG Accessibility Mastery',
+    category: 'UI/UX',
+    mode: 'Live Online',
+    center: 'Jayanagar',
+    level: 'Beginner',
+    durationWeeks: 12,
+    feeINR: 34500,
+    gstPercent: 18,
+    rating: 4.9,
+    reviewsCount: 289,
+    nextBatchDate: '2027-01-10',
+    seatsTotal: 35,
+    seatsLeft: 14,
+    status: 'Open',
+    featured: true,
+    imageType: 'uiux',
+    instructor: {
+      name: 'Ananya Deshpande',
+      role: 'Design Systems Lead (Ex-Swiggy, NID Alumna)',
+      experience: '9+ Years',
+      bio: 'Passionate about accessible consumer interfaces for Bharat and multi-brand Figma token systems.'
+    },
+    highlights: [
+      'Build a multi-platform Figma Variable & Token Design System',
+      'Live usability testing with screen readers & real users',
+      'Portfolio review with Bengaluru design directors'
+    ],
+    syllabus: [
+      {

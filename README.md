@@ -1,2 +1,2 @@
-# yuvaintern frontend developer task3
-integrating javascript for user active experience
+# yuvaintern front end developer project
+edutech responsive web design
